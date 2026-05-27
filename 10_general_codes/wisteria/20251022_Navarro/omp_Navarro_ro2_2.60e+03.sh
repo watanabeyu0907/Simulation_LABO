@@ -1,0 +1,34 @@
+#!/bin/bash
+#PJM -N omp
+#PJM -g go20
+#PJM -L rscgrp=regular-o
+#PJM -L node=1
+#PJM -L elapse=48:00:00
+#PJM -o /work/go20/g73007/junk.out
+#PJM -e /work/go20/g73007/junk.err
+#PJM --omp thread=48
+
+export OMP_NUM_THREADS=48
+
+# # cd /work/02/go20/g73007/simulation/03_solid_liquid/21_bdim_basedibm/05_Largeparticle/inair_lx0.01m
+cd PJM_O_WORKDIR
+
+OUTDIR="results/csv/Navarro_nodump_ro2_2.60e+03_Nx64Ny64dT1.00e-06"
+LOGNAME="log_Navarro_nodump_ro2_2.60e+03_Nx64dT1.00e-06.out"
+LOGPATH="$OUTDIR/$LOGNAME"
+CODEDIR="$OUTDIR/code_backup"
+
+mkdir -p "$CODEDIR"
+if [ -f "$LOGPATH" ]; then 
+	echo "ERROR: Exist log file" >&2 
+	exit 1 
+fi
+for f in *.c *.h; do
+    [ -f "$f" ] && cp -f "$f" "$CODEDIR/"
+done
+
+make
+hostname
+
+time ./main_bdi_21.out -s set_bdi_Navarro_ro2_2.60e+03.csv \
+  > >(tee "$LOGNAME" "$LOGPATH" > /dev/null) 2>&1
